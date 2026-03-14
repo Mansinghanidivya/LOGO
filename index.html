@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechSpark · question display </title>
+    <!-- modern fonts & icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c1a;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 255, 255, 0.08) 0%, transparent 30%),
+                radial-gradient(circle at 90% 70%, rgba(170, 0, 255, 0.08) 0%, transparent 35%),
+                linear-gradient(135deg, #0c0f23 0%, #121734 100%);
+            min-height: 100vh;
+            font-family: 'Inter', 'Space Grotesk', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: #e8edff;
+        }
+
+        /* subtle grid overlay */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 180, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 180, 255, 0.06) 1px, transparent 1px);
+            background-size: 45px 45px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .display-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* header with tech vibe */
+        .vibe-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: rgba(8, 16, 36, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            border-radius: 60px;
+            padding: 0.8rem 1.8rem;
+            box-shadow: 0 15px 30px -10px #00000080, 0 0 20px #00aaff30;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .neon-icon {
+            font-size: 2.2rem;
+            color: #0ef;
+            filter: drop-shadow(0 0 10px cyan);
+        }
+
+        .logo-text {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #b3ecff, #99c2ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            border-right: 2px solid #2df;
+            padding-right: 1.5rem;
+        }
+
+        .badge {
+            background: #0b1b33;
+            border: 1px solid #2ef7ff;
+            border-radius: 40px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            box-shadow: 0 0 12px #00ccff;
+        }
+
+        .badge i {
+            color: #0ef;
+        }
+
+        /* main grid of question cards */
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.8rem;
+            margin-top: 1rem;
+        }
+
+        /* individual tech-card */
+        .tech-card {
+            background: rgba(12, 22, 45, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 200, 255, 0.3);
+            border-radius: 2rem;
+            padding: 1.8rem 1.5rem 1.8rem 1.8rem;
+            box-shadow: 0 20px 30px -15px #000, 0 0 0 1px #2fa0ff40 inset, 0 0 40px #002bff30;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tech-card:hover {
+            border-color: #4ec9ff;
+            box-shadow: 0 25px 40px -15px #001c40, 0 0 0 2px #34e0ff60 inset, 0 0 50px #0077ff50;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .category-icon {
+            background: #101c36;
+            border-radius: 50%;
+            width: 2.8rem;
+            height: 2.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #0ef;
+            border: 1px solid #0ef;
+            box-shadow: 0 0 15px cyan;
+        }
+
+        .category-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #b3e4ff;
+            background: linear-gradient(90deg, #caf0ff, #d6e6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 1.7rem;
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            padding-left: 0.5rem;
+            border-left: 3px solid #0ef;
+            color: #f0f5ff;
+            text-shadow: 0 0 8px #2680eb;
+        }
+
+        /* answer types – chips / tags */
+        .answer-type-container {
+            margin-top: auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.8rem 1.2rem;
+            background: rgba(0, 30, 60, 0.5);
+            border-radius: 40px;
+            padding: 0.8rem 1.2rem;
+            border: 1px dashed #2d9eff;
+        }
+
+        .type-label {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #99c6ff;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .type-value {
+            background: #0d1d3a;
+            border-radius: 30px;
+            padding: 0.3rem 1.2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #aaf0ff;
+            border: 1px solid #6cb6ff;
+            box-shadow: 0 0 10px #0055ff80;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .type-value i {
+            font-size: 0.9rem;
+            color: #0ef;
+        }
+
+        /* footer decorative */
+        .tech-footer {
+            margin-top: 3.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 2.2rem;
+            color: #6f94d6;
+            font-size: 0.9rem;
+            border-top: 1px solid #2d5590;
+            padding-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tech-footer i {
+            color: #0ef;
+            margin-right: 0.5rem;
+            filter: drop-shadow(0 0 8px blue);
+        }
+
+        /* small extra */
+        .note-badge {
+            background: #10243e;
+            border-radius: 20px;
+            padding: 0.25rem 1rem;
+            font-size: 0.9rem;
+            border: 1px solid #3690ff;
+            color: #bce0ff;
+        }
+    </style>
+</head>
+<body>
+<div class="display-wrapper">
+    <!-- header – static, just for looks -->
+    <div class="vibe-header">
+        <div class="logo-area">
+            <i class="fas fa-microchip neon-icon"></i>
+            <span class="logo-text">Logo & Poster Payoff</span>
+            <span class="badge"><i class="fas fa-bolt"></i> COMPETITION · QUESTIONS</span>
+        </div>
+        <div class="note-badge">
+            <i class="fas fa-eye"></i> no palgarisim is allowed
+        </div>
+    </div>
+
+    <!-- grid of question cards – each shows question + answer type -->
+    <div class="questions-grid">
+        
+        <!-- card 1 -->
+        <div class="tech-card">
+            <div class="card-header">
+                <div class="category-icon"><i class="fas fa-microchip"></i></div>
+                <span class="category-name">Poster Theme</span>
+            </div>
+            <div class="question-text">
+         1.AgriScan AI 
+<br>•	Theme: Smart agriculture, futuristic drone technology, crop monitoring
+<br>
+•	Concept: An AI-powered drone scanning crop fields to analyse plant health, detect diseases, and improve farming efficiency
+
+            </div>
+            <div class="question-text">
+        2. StartSmart or InnovateX.
+<br>•	Theme: Startup Innovation<br>
+•	Concept: A visual journey showing how an idea grows into a successful startup. The design can present steps such as having a business idea, conducting market research, creating a business plan, securing funding, deciding the business structure, creating the product or service, and registering the business, connected through a roadmap or staircase that leads to a startup launch and growth.
+
+            </div>
+            <div class="question-text">
+        3.GenAI Journey <br>
+•	Theme: Roadmap to Generative AI <br>
+•	Concept: A visual roadmap showing the learning journey from Python → Data Science → Big Data Analytics → Machine Learning → Deep Learning → Artificial Intelligence → Generative AI connected through a path or arrows.
+     </div>
+            <div class="question-text">
+        4.MediScan AI<br>
+•	Theme: Medical technology, digital health, smart diagnostics<br>
+•	<br>Concept: AI analysing medical data and scans (X-rays, MRIs) to detect diseases faster and assist doctors in diagnosis
+
+            </div>
+            <div class="question-text">
+        5.Next-Gen Smartphones<br>
+•	Theme: Futuristic mobile technology, innovation<br>
+•	Concept: Showing how smartphones are evolving with better cameras, foldable screens, and smart features
+     </div>
+        </div>
+
+        <!-- card 2 -->
+        <div class="tech-card">
+            <div class="card-header">
+                <div class="category-icon"><i class="fas fa-shield-halved"></i></div>
+                <span class="category-name">LOGO Themes</span>
+            </div>
+            <div class="question-text">
+                 1. Logo Design for CityCab
+<br>
+•	Concept: Design a creative logo for CityCab, a smart and reliable inter-city taxi service. Your logo should reflect safe rides, easy app-based booking, and real-time location tracking. Use green shades like Emerald Green (#50C878) or Teal Green (#008080) to show trust and modernity. Include icons such as car, taxi, city skyline, or motion arrows, and make sure the name ‘CityCab’ is clearly visible.
+
+            </div>
+            <div class="question-text">
+                 2. Digital Eye Logo<br>
+•	Theme: Cybersecurity and cyberspace theme<br>
+<br>•	Concept: A digital eye symbolizing monitoring, protection, and detection of cyber threats
+<br>•	Name: Malware Spy
+            </div>
+            <div class="question-text">
+                 3. Health Tracking Ring Logo<br>
+•	Theme: Smart ring, technical and wearable technology theme (similar to modern smart rings)
+<br>•	Concept: A sleek ring symbolizing health tracking, fitness monitoring, and smart wearable technology
+<br>•	Name: Smartwing
+
+            </div>
+            <div class="question-text">
+                 4. Step Counter Logo
+<br>•	Theme: Steps, health, and fitness theme
+<br>•	Concept: A logo representing movement, daily step tracking, and an active lifestyle
+<br>•	Name: StepUp
+
+            </div>
+            <div class="question-text">
+                 5. Digital Learning Logo
+<br>•	Theme: Online education, coding, and digital classroom technology
+<br>•	Concept: A modern logo symbolizing online learning, digital knowledge sharing, and the use of technology in education
+<br>•	Name: SmartLearn
+
+            </div>
+              <div class="question-text">
+                 6.Smart Robot Logo
+<br>•	Theme: Robotic, electric, futuristic, and technology-based design
+<br>•	Concept: A controllable intelligent robot representing automation and advanced robotics
+<br>•	Name: Robonic
+            </div>
+        </div>
+
+    <!-- footer with tech details (static) -->
+    <div class="tech-footer">
+        <span><i class="fas fa-cubes"></i> 10 questions displayed</span>
+        <span><i class="fas fa-circle-info"></i> read‑only ·</span>
+        <span><i class="fas fa-shield"></i> encrypted display</span>
+    </div>
+
+    <!-- tiny note: absolutely non‑interactive -->
+    <div style="text-align: center; margin-top: 1.2rem; font-size: 0.85rem; opacity: 0.6; letter-spacing: 1px;">
+        <i class="fas fa-lock" style="margin-right: 6px;"></i> no plagarism should be detected or else students will be disqualified on the spot</div>
+</div>
+</body>
+</html>
